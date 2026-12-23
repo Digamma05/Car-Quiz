@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Which brick car are you?</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#a9d3e8;--orange:#f26a21;--navy:#13294b;--paper:#f7f0dc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(105deg,transparent 62%,var(--orange) 62% 74%,var(--navy) 74% 77%,transparent 77%) fixed,var(--blue);color:var(--navy);font:18px/1.45 Jost,system-ui,sans-serif}
+body:before{content:"";display:block;height:28px;background:conic-gradient(var(--navy) 25%,var(--paper) 0 50%,var(--navy) 0 75%,var(--paper) 0) 0 0/28px 28px}
+main{max-width:430px;margin:20px auto;padding:22px 20px;background:var(--paper);border:3px solid var(--navy);box-shadow:8px 8px 0 var(--navy)}
+h1{font:700 2.3rem/1.15 Oswald,Impact,sans-serif;margin:0 0 14px}
+button{display:block;width:100%;margin:0 0 12px;padding:13px 16px;border:2px solid var(--navy);border-left:14px solid var(--orange);background:#fff;color:var(--navy);font:500 1.1rem Oswald,sans-serif;text-align:left}
+button:active{background:var(--orange)}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.road{position:relative;height:32px;margin-bottom:22px;border-bottom:6px solid var(--navy)}
+.road span{position:absolute;bottom:0;width:56px;transition:left .6s}
+.road svg{display:block;width:100%}
+.hero{display:block;width:100%;margin:10px 0 22px}
+.photo{border:3px solid var(--navy);background:#fff;padding:12px;margin:6px 0 22px;text-align:center}
+.photo img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-bottom:8px solid var(--orange);margin-bottom:12px}
+
+body{background:#a9d3e8}
+body:before{display:none}
+.sky{position:fixed;inset:0;opacity:0;transition:opacity 2s;overflow:hidden;pointer-events:none}
+.s0{background:repeating-conic-gradient(#13294b 0 25%,#f7f0dc 0 50%) top/28px 28px repeat-x,linear-gradient(105deg,transparent 62%,#f26a21 62% 74%,#13294b 74% 77%,transparent 77%),#a9d3e8}
+.s1{background:radial-gradient(circle at 80% 78%,#ffd27a 0 50px,transparent 52px),linear-gradient(#4b3466,#c65a55 55%,#f29a4a)}
+.s2{background:linear-gradient(#0a1530,#1c3458 70%,#3d5a7c)}
+[data-act="0"] .s0,[data-act="1"] .s1,[data-act="2"] .s2{opacity:1}
+main,button{transition:background-color 2s,color 2s,border-color 2s,box-shadow 2s}
+main{position:relative}
+[data-act="1"] main{background:#fbe3c4;border-color:#4b3466;box-shadow:8px 8px 0 #4b3466}
+[data-act="2"] main{background:#123f31;color:#f6efdd;border-color:#d9b46a;box-shadow:8px 8px 0 #0006}
+[data-act="2"] button{background:#f7f0dc;border-left-color:#9e2b25}
+.road svg{position:absolute;bottom:0;transition:opacity 2s}
+.road svg{opacity:0}
+[data-act="0"] .road .race,[data-act="1"] .road .mid,[data-act="2"] .road .off{opacity:1}
+.photo{color:#13294b}
+[data-act="2"] .road{border-color:#d9b46a}
+.road span{height:28px;transition:left 1.4s ease-in-out}
+.snow{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.7;animation:fall 9s linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.sky,.road span{transition:none}}
+</style>
+</head>
+<body data-act="0">
+<div class="sky s0"></div><div class="sky s1"></div><div class="sky s2"></div>
+<main><div class="road"><span></span></div><div id="app"></div></main>
+<script>
+// Paste your Web3Forms access key between the quotes
+const KEY = "PASTE_YOUR_KEY_HERE";
+
+// Order matters: ties go to the car listed first
+const CARS = [
+ ["British Classic Off-Roader","Dependable, unfussy and happiest with mud on your boots."],
+ ["Turbo Classic","Timeless, with just enough swagger."],
+ ["Gullwing Legend","Old-school glamour. You know how to make an entrance."],
+ ["Audi Sport Quattro S1","Chaos, noise and a huge grin. Sideways is a direction."],
+ ["Classic Surf Camper","No rush. The journey is the good bit."],
+ ["Toyota 2000GT","Quietly brilliant taste that the experts notice."],
+ ["R34 GTR","A night owl who can't resist tinkering."],
+ ["GT3 RS","Sharp, precise and definitely keeping score."]
+];
+// Each answer: [text, indexes of the cars it scores]
+const Q = [
+ ["What is your favourite Top Gear special?",[["Botswana",[0,4]],["Bolivia",[0,3]],["Vietnam",[4,6]],["The Polar Special",[3,0]],["Middle East",[1,2]],["Patagonia",[1,7]]]],
+ ["Your ideal Saturday?",[["A muddy walk, then the pub",[0]],["A drive along the coast",[4,2]],["A track day",[7,3]],["Fixing something in the garage",[6,0]],["A museum and a long lunch",[5,2]]]],
+ ["Pick a road",[["A green lane with deep puddles",[0,3]],["A sweeping mountain pass",[1,7]],["Neon city streets at midnight",[6]],["The French Riviera",[2,5]],["Anywhere with a sea view",[4]]]],
+ ["What matters most in a car?",[["It never gives up",[0]],["Looks",[2,5]],["Lap times",[7]],["Noise",[3,1]],["Room for a kettle and a bed",[4]]]],
+ ["Choose a soundtrack",[["Classic rock",[1,0]],["Jazz",[5,2]],["Drum and bass",[3,6]],["Beach Boys",[4]],["Just the engine",[7,1]]]],
+ ["Your friends would call you…",[["Reliable",[0]],["Stylish",[2,1]],["A bit wild",[3]],["Competitive",[7]],["Laid-back",[4]],["Thoughtful",[5,6]]]]
+];
+const PHOTOS = ["defender","turbo","gullwing","quattro","camper","2000gt","r34","gt3"];
+const CAR = `<g transform="translate(-3.2 25.3) scale(.357)"><path fill="#7cc0e0" stroke="#13294b" stroke-width="5" stroke-linejoin="round" d="M37 98L62 103Q92 86 140 81L168 80Q205 63 250 59Q295 55 334 60Q352 64 401 94L418 96Q450 91 486 93Q512 96 540 111L596 141Q601 143 598 150L594 166 584 175 512 178A46 46 0 1 0 432 178L174 178A46 46 0 1 0 94 178L64 164 52 146Z"/><path fill="#13294b" d="M253 64Q292 60 327 65L368 96Q310 99 255 97ZM342 64Q370 74 397 95L382 95ZM172 80Q200 68 232 64L222 79ZM214 105H242V134H232Q230 112 214 105Z"/><path fill="none" stroke="#13294b" stroke-width="3" d="M243 176V66Q244 59 256 59M401 96V176M258 109H284"/><path fill="#f26a21" d="M178 147H428V163H178ZM516 142H597L594 166 584 175 512 177Q520 160 516 142Z"/><path fill="#fff" stroke="#13294b" stroke-width="3" d="M551 116Q572 120 588 136L566 132Z"/><path fill="#9e2b25" d="M43 112L54 118 56 136 49 134Z"/><ellipse cx="410" cy="89" rx="9" ry="6" fill="#13294b"/><g transform="translate(134 156)"><circle r="41" fill="#0a1020"/><circle r="28" fill="#c9ced6"/><path stroke="#13294b" stroke-width="7" d="M0 0V-26M0 0L25 -8M0 0L15 21M0 0L-15 21M0 0L-25 -8"/><circle r="8" fill="#f7f0dc" stroke="#13294b" stroke-width="3"/></g><g transform="translate(472 156)"><circle r="41" fill="#0a1020"/><circle r="28" fill="#c9ced6"/><path stroke="#13294b" stroke-width="7" d="M0 0V-26M0 0L25 -8M0 0L15 21M0 0L-15 21M0 0L-25 -8"/><circle r="8" fill="#f7f0dc" stroke="#13294b" stroke-width="3"/></g></g>`;
+const MID = `<path fill="#f7f0dc" stroke="#4b3466" stroke-width="2.5" d="M12 81V48L24 44H56L76 22H128L154 46L204 54L210 60V81H188A20 20 0 0 0 148 81H72A20 20 0 0 0 32 81Z"/><path fill="#4b3466" d="M64 43L80 28H100V43ZM107 28H125L143 45H107Z"/><path stroke="#9e2b25" stroke-width="7" d="M13 60h194"/><circle cx="208" cy="68" r="6" fill="#ffd27a" stroke="#4b3466" stroke-width="2"/><path stroke="#4b3466" stroke-width="4" d="M78 18h48"/><circle cx="52" cy="82" r="16" fill="#0a1020" stroke="#f7f0dc" stroke-width="3"/><circle cx="52" cy="82" r="7" fill="#c9ced6"/><circle cx="168" cy="82" r="16" fill="#0a1020" stroke="#f7f0dc" stroke-width="3"/><circle cx="168" cy="82" r="7" fill="#c9ced6"/>`;
+const HERO = `<svg class="hero" viewBox="0 0 220 110" role="img" aria-label="1960s style racing car">${CAR}<circle cx="111" cy="68" r="8" fill="#fff" stroke="#13294b" stroke-width="2"/><text x="111" y="72" text-anchor="middle" font-family="Oswald,sans-serif" font-size="11" font-weight="700" fill="#13294b">25</text><path stroke="#13294b" stroke-width="2" d="M0 104h220"/></svg>`;
+const app = document.getElementById("app");
+let i = 0, score = CARS.map(() => 0), log = [];
+
+function screen(title, text, buttons){
+  app.innerHTML = "";
+  const add = (tag, t) => { const e = document.createElement(tag); e.textContent = t; app.appendChild(e); return e; };
+  add("h1", title);
+  if (text) add("p", text);
+  const car = document.querySelector(".road span");
+  car.style.left = `${i/Q.length*83}%`;
+  document.body.dataset.act = Math.min(2, Math.floor(i/2));
+  buttons.forEach(([label, fn]) => add("button", label).onclick = fn);
+}
+function ask(){
+  const [q, answers] = Q[i];
+  screen(q, `Question ${i+1} of ${Q.length}`, answers.map(([label, cars]) => [label, () => {
+    cars.forEach(c => score[c]++);
+    log.push(q + " " + label);
+    scrollTo(0,0);
+    ++i < Q.length ? ask() : finish();
+  }]));
+}
+async function finish(){
+  const n = score.indexOf(Math.max(...score));
+  const [car, why] = CARS[n];
+  screen("Building your result…", "", []);
+  try {
+    await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", Accept:"application/json"},
+      body: JSON.stringify({access_key: KEY, subject: "Brick car to order: " + car, message: log.join("\n")})
+    });
+  } catch (e) {}
+  screen(`You got the ${car}!`, "", []);
+  const card = document.createElement("div");
+  card.className = "photo";
+  const img = new Image();
+  img.src = `photos/${PHOTOS[n]}.jpg`;
+  img.alt = car;
+  img.onerror = () => img.remove();
+  card.append(img, why);
+  app.append(card);
+  app.insertAdjacentHTML("beforeend", "<h1>Order placed! Merry Christmas 🎄</h1>");
+}
+document.querySelector(".road span").innerHTML = `<svg class="race" viewBox="6 36 210 70">${CAR}</svg><svg class="mid" viewBox="4 14 216 88">${MID}</svg><svg class="off" viewBox="14 0 192 100"><path fill="#1f6a4f" stroke="#d9b46a" stroke-width="3" d="M20 80V52l6-3V24h96l22 27 56 8v21z"/><path fill="#f6dfa0" d="M38 31h34v20H38zM82 31h36l16 20H82z"/><path fill="#2c7a4b" d="M24 14l48-13-4 8 40-6-3 8 47 2v5l-47 1 3 7z"/><g fill="#0a1020" stroke="#f6efdd" stroke-width="5"><circle cx="56" cy="82" r="15"/><circle cx="166" cy="82" r="15"/></g></svg>`;
+for (let k = 0; k < 40; k++) {
+  const d = document.createElement("div");
+  d.className = "snow";
+  d.style.cssText = `left:${Math.random()*96}vw;animation-delay:-${Math.random()*9}s`;
+  document.querySelector(".s2").append(d);
+}
+screen("Which brick car are you?", "Six questions. Answer honestly, there may be something in it for you.", [["Start the quiz", ask]]);
+app.querySelector("h1").insertAdjacentHTML("afterend", HERO);
+</script>
+</body>
+</html>
